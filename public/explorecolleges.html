@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra - Explore Colleges</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .glowing-button {
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .glowing-button:hover {
+            box-shadow: 0 0 10px 2px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gray-800 shadow-lg rounded-b-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-gray-200">MentEra</h1>
+            <nav>
+                <a href="dashboard.html" class="text-gray-400 hover:text-white transition-colors duration-200">Back to Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+        <section class="space-y-8 p-6 bg-gray-800 rounded-2xl shadow-lg">
+            <h2 class="text-2xl md:text-3xl font-semibold text-gray-200 border-b-2 border-gray-700 pb-4">Explore Nearby Government Colleges</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Map Section -->
+                <div class="md:col-span-2 p-6 rounded-xl shadow-inner border border-gray-600 bg-gray-700" style="height: 600px;">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3345.9224443916973!2d74.79730531518596!3d34.08375618059049!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38e185011f97486f%3A0x6b19a165e31e5055!2sSrinagar%2C%20Jammu%20and%20Kashmir!5e0!3m2!1sen!2sin!4v1638206400000!5m2!1sen!2sin"
+                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+
+                <!-- College List Section -->
+                <div class="md:col-span-1 p-6 rounded-xl shadow-inner border border-gray-600 bg-gray-700 overflow-y-auto" style="height: 600px;">
+                    <div class="mb-4 flex items-center space-x-2">
+                        <input type="text" id="college-search" placeholder="Search colleges..." class="w-full p-2 rounded-xl border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="my-location-btn" class="glowing-button p-2 bg-blue-600 text-white rounded-xl shadow-md hover:bg-blue-700 transition-colors duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 3.321-4.5 9-4.5 9s-4.5-5.679-4.5-9a4.5 4.5 0 019 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-medium text-gray-300 mb-4">Colleges near you:</h3>
+                    <ul id="college-list" class="space-y-4">
+                        <!-- College items will be dynamically added here -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 shadow-inner rounded-t-xl mt-8 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            &copy; 2025 MentEra. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const collegeList = document.getElementById('college-list');
+            const searchInput = document.getElementById('college-search');
+            let colleges = [];
+
+            async function loadColleges(query = '') {
+                try {
+                    const response = await fetch(`/api/colleges?q=${encodeURIComponent(query)}`);
+                    colleges = await response.json();
+                    renderColleges(colleges);
+                } catch (error) {
+                    console.error('Error loading colleges:', error);
+                    collegeList.innerHTML = '<li class="text-red-500 p-4">Failed to load colleges.</li>';
+                }
+            }
+
+            function renderColleges(collegesToRender) {
+                collegeList.innerHTML = ''; // Clear the list
+
+                if (collegesToRender.length === 0) {
+                    collegeList.innerHTML = '<li class="text-gray-400 p-4">No colleges found.</li>';
+                    return;
+                }
+
+                collegesToRender.forEach(college => {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'p-4 bg-gray-800 rounded-xl shadow-inner border border-gray-600 cursor-pointer hover:bg-gray-600 transition-colors duration-200';
+                    listItem.innerHTML = `<h4 class="text-lg font-semibold text-blue-400">${college.name}</h4><p class="text-sm text-gray-400 mt-1">${college.location}</p>`;
+                    
+                    if (college.coordinates && college.coordinates.latitude && college.coordinates.longitude) {
+                        listItem.addEventListener('click', () => {
+                            const iframe = document.querySelector('iframe');
+                            iframe.src = `https://maps.google.com/maps?q=${college.coordinates.latitude},${college.coordinates.longitude}&z=14&output=embed`;
+                        });
+                    }
+                    
+                    collegeList.appendChild(listItem);
+                });
+            }
+
+            // Initial render
+            loadColleges();
+
+            // Add search functionality
+            searchInput.addEventListener('input', (e) => {
+                loadColleges(e.target.value);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glowing-button {
+            transition: box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        .glowing-button:hover {
+            box-shadow: 0 0 10px 2px rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .link-hover-effect {
+            transition-property: all;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .link-hover-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+
+        .link-hover-effect:hover::before {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-200 antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-800 shadow-lg fixed top-0 w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                    class="w-8 h-8 text-blue-400">
+                    <path fill-rule="evenodd"
+                        d="M11.484 2.17a.75.75 0 0 1 1.032 0 11.251 11.251 0 0 0 7.971 3.238L18 8a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75L4.543 5.408a11.251 11.251 0 0 0 7.941-3.238ZM4.555 9.75l-.004 5.093c.095.845.313 1.666.657 2.448 1.137 2.648 4.148 4.417 7.642 4.417 3.494 0 6.505-1.769 7.642-4.417a9.231 9.231 0 0 0 .657-2.448l-.004-5.093a11.029 11.029 0 0 1-5.774 1.144c-1.399.289-2.842.433-4.296.433s-2.897-.144-4.296-.433a11.029 11.029 0 0 1-5.774-1.144Z"
+                        clip-rule="evenodd" />
+                    <path d="M12 18a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+                </svg>
+                <span class="text-2xl font-extrabold text-blue-400">MentEra</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="advice.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200 link-hover-effect">Advising</a>
+                <a href="quiz.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200 link-hover-effect">Quiz</a>
+                <a href="college.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200 link-hover-effect">Colleges</a>
+                <a href="resource.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200 link-hover-effect">Resources</a>
+                <a href="community.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200 link-hover-effect">Community</a>
+                <div class="flex items-center space-x-2">
+                    <div
+                        class="relative w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                        M
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-400 hover:text-blue-400 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <a href="advice.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Advising</a>
+            <a href="quiz.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Quiz</a>
+            <a href="resource.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Resources</a>
+            <a href="community.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Community</a>
+            <div class="block w-full text-left py-2 px-4 text-sm text-gray-200">
+                <div
+                    class="relative w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                    M</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area with Sidebar -->
+    <main class="flex-grow container mx-auto p-4 md:p-8 grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8">
+
+        <!-- Sidebar Navigation -->
+        <aside class="md:col-span-1 bg-gray-800 p-6 rounded-2xl shadow-lg h-fit">
+            <nav class="space-y-4">
+                <button data-section="profile"
+                    class="nav-button glowing-button w-full text-left py-3 px-4 rounded-xl font-medium text-gray-300 bg-gray-700 transition-colors duration-200 hover:bg-gray-700">
+                    My Profile & Progress
+                </button>
+                <button data-section="recommendations"
+                    class="nav-button glowing-button w-full text-left py-3 px-4 rounded-xl font-medium text-gray-300 transition-colors duration-200 hover:bg-gray-700">
+                    AI-Driven Recommendations
+                </button>
+                <button data-section="resources"
+                    class="nav-button glowing-button w-full text-left py-3 px-4 rounded-xl font-medium text-gray-300 transition-colors duration-200 hover:bg-gray-700">
+                    Resources Hub
+                </button>
+                <button data-section="community"
+                    class="nav-button glowing-button w-full text-left py-3 px-4 rounded-xl font-medium text-gray-300 transition-colors duration-200 hover:bg-gray-700">
+                    Community Forum
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Dynamic Content Section -->
+        <section class="md:col-span-3">
+
+            <!-- Profile Section -->
+            <div id="profile" class="dashboard-section space-y-8 p-6 bg-gray-800 rounded-2xl shadow-lg animate-fade-in">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-200 border-b-2 border-gray-700 pb-4">My Profile
+                    & Progress</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Aptitude & Interests</h3>
+                        <p class="text-gray-400 mb-2">Based on your quizzes, your top areas are:</p>
+                        <ul class="list-disc list-inside space-y-1 text-gray-400">
+                            <li>Data Science</li>
+                            <li>Web Development</li>
+                            <li>Digital Marketing</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Career Mapping</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-4xl">🚀</span>
+                            <span class="text-xl font-bold text-blue-500">Your path: Data Analyst</span>
+                        </div>
+                        <p class="text-gray-400 mt-2">Next steps: Complete the "Python for Data Science" course and
+                            build a portfolio project.</p>
+                    </div>
+                </div>
+                <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                    <h3 class="text-xl font-medium text-gray-300 mb-4">Completed Courses</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-left text-sm font-light">
+                            <thead class="border-b-2 border-gray-700 font-medium bg-gray-800">
+                                <tr>
+                                    <th scope="col" class="px-6 py-4">Course</th>
+                                    <th scope="col" class="px-6 py-4">Status</th>
+                                    <th scope="col" class="px-6 py-4">Certificate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="whitespace-nowrap px-6 py-4 font-medium">Introduction to Python</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-green-500">Completed</td>
+                                    <td class="whitespace-nowrap px-6 py-4"><a href="#"
+                                            class="text-blue-400 hover:underline">View</a></td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="whitespace-nowrap px-6 py-4 font-medium">Basics of SQL</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-green-500">Completed</td>
+                                    <td class="whitespace-nowrap px-6 py-4"><a href="#"
+                                            class="text-blue-400 hover:underline">View</a></td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="whitespace-nowrap px-6 py-4 font-medium">Foundations of Machine Learning
+                                    </td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-yellow-400">In Progress</td>
+                                    <td class="whitespace-nowrap px-6 py-4">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div id="recommendations" class="dashboard-section space-y-8 p-6 bg-gray-800 rounded-2xl shadow-lg hidden">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-200 border-b-2 border-gray-700 pb-4">AI-Driven
+                    Recommendations</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Recommended Courses</h3>
+                        <ul class="space-y-4">
+                            <li
+                                class="p-4 bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                <h4 class="font-semibold text-blue-400">Advanced Python Programming</h4>
+                                <p class="text-sm text-gray-500 mt-1">Provider: NPTEL</p>
+                                <p class="text-sm text-gray-400 mt-2">Recommended for expanding your skills in scripting
+                                    and automation.</p>
+                            </li>
+                            <li
+                                class="p-4 bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                <h4 class="font-semibold text-blue-400">Business Analytics with Excel</h4>
+                                <p class="text-sm text-gray-500 mt-1">Provider: Swayam</p>
+                                <p class="text-sm text-gray-400 mt-2">A foundational course for any data-related career
+                                    path.</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Suggested Skills & Jobs</h3>
+                        <ul class="space-y-4">
+                            <li
+                                class="p-4 bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                <h4 class="font-semibold text-gray-300">Skills to Learn:</h4>
+                                <ul class="list-disc list-inside mt-2 text-sm text-gray-400">
+                                    <li>Data Visualization (Tableau, Power BI)</li>
+                                    <li>Machine Learning Algorithms</li>
+                                    <li>Cloud Computing (AWS, Azure)</li>
+                                </ul>
+                            </li>
+                            <li
+                                class="p-4 bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                <h4 class="font-semibold text-gray-300">Relevant Job Titles:</h4>
+                                <ul class="list-disc list-inside mt-2 text-sm text-gray-400">
+                                    <li>Business Intelligence Analyst</li>
+                                    <li>Junior Data Scientist</li>
+                                    <li>Market Research Analyst</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Hub Section -->
+            <div id="resources" class="dashboard-section space-y-8 p-6 bg-gray-800 rounded-2xl shadow-lg hidden">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-200 border-b-2 border-gray-700 pb-4">Resources
+                    Hub</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Nearby Colleges Directory</h3>
+                        <p class="text-gray-400 mb-4">Explore government colleges near you and their available courses.
+                        </p>
+                        <a href="explorecolleges.html"
+                            class="glowing-button w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:bg-blue-700 transition-colors duration-200">
+                            Explore Colleges
+                        </a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                        <h3 class="text-xl font-medium text-gray-300 mb-4">Virtual Campus Tours</h3>
+                        <p class="text-gray-400 mb-4">Take a 360-degree virtual tour of various government colleges.</p>
+                        <a href="virtualtour.html"
+                            class="glowing-button w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:bg-blue-700 transition-colors duration-200">
+                            Start Tour
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Forum Section -->
+            <div id="community" class="dashboard-section space-y-8 p-6 bg-gray-800 rounded-2xl shadow-lg hidden">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-200 border-b-2 border-gray-700 pb-4">Peer
+                    Mentorship & Community Forum</h2>
+                <div class="bg-gray-700 p-6 rounded-xl shadow-inner border border-gray-600">
+                    <p class="text-gray-400">Join a community of peers, verified college students, and faculty. Ask
+                        questions and get real-time answers.</p>
+                    <div class="mt-4">
+                        <textarea
+                            class="w-full h-24 p-2 rounded-md border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Ask a question or share your thoughts..."></textarea>
+                        <button
+                            class="glowing-button mt-2 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Post
+                            to Community</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 shadow-inner rounded-t-xl mt-8 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            &copy; 2025 MentEra. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            const dashboardSections = document.querySelectorAll('.dashboard-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Hide all sections and remove active class from all buttons
+                    dashboardSections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    navButtons.forEach(btn => {
+                        btn.classList.remove('bg-gray-700');
+                    });
+
+                    // Show the selected section and add active class to the clicked button
+                    const targetSectionId = button.dataset.section;
+                    const targetSection = document.getElementById(targetSectionId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                        targetSection.classList.add('animate-fade-in');
+                    }
+
+                    button.classList.add('bg-gray-700');
+                });
+            });
+
+            // Set initial active button and section
+            const initialSection = document.querySelector('.nav-button[data-section="profile"]');
+            if (initialSection) {
+                initialSection.click();
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra - One-Stop Career Advisor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app;
+        let auth;
+        let db;
+        let userId;
+
+        // Initialize Firebase app and services
+        try {
+            if (Object.keys(firebaseConfig).length > 0) {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                setLogLevel('debug'); // Enable debug logging for Firestore
+            } else {
+                console.error("Firebase config is missing. Please provide it for persistent storage.");
+            }
+        } catch (e) {
+            console.error("Failed to initialize Firebase:", e);
+        }
+
+        // Authentication state listener
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                document.getElementById('auth-button').innerHTML = 'Logout';
+                showPage('dashboard');
+                console.log("User logged in with UID:", userId);
+                // Optional: Load user data from Firestore on login
+                loadUserData();
+            } else {
+                userId = null;
+                document.getElementById('auth-button').innerHTML = 'Login';
+                showPage('hero'); // Show hero page if not logged in
+                console.log("User logged out or is anonymous.");
+            }
+        });
+
+        // Function to handle Google Sign-in
+        window.signInWithGoogle = async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Google Sign-in failed:", error);
+                // Display error message to the user instead of an alert
+                showMessageBox("Sign-in failed. Please try again.");
+            }
+        };
+
+        // Function to handle user sign out
+        window.handleAuth = async () => {
+            if (auth.currentUser) {
+                await signOut(auth);
+                showPage('hero');
+            } else {
+                showPage('login');
+            }
+        };
+
+        // Function to save user data
+        window.saveUserData = async (data) => {
+            if (userId && db) {
+                const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/progress/data`);
+                try {
+                    await setDoc(userDocRef, data, { merge: true });
+                    console.log("User data saved successfully!");
+                } catch (e) {
+                    console.error("Error saving user data:", e);
+                }
+            } else {
+                console.warn("User not logged in. Data will not be saved.");
+            }
+        };
+
+        // Function to load user data
+        window.loadUserData = async () => {
+            if (userId && db) {
+                const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/progress/data`);
+                try {
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        console.log("User data loaded:", docSnap.data());
+                        // Update UI with loaded data
+                        // For example: document.getElementById('progress-bar').style.width = docSnap.data().progress + '%';
+                    } else {
+                        console.log("No user data found.");
+                    }
+                } catch (e) {
+                    console.error("Error loading user data:", e);
+                }
+            }
+        };
+
+        // Custom message box function instead of alert()
+        window.showMessageBox = (message) => {
+            const messageBox = document.createElement('div');
+            messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[1000] border border-gray-600";
+            messageBox.innerHTML = `
+                <p class="mb-4">${message}</p>
+                <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>
+            `;
+            document.body.appendChild(messageBox);
+        };
+
+        // Main page navigation logic
+        window.showPage = (id) => {
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === `#${id}`) {
+                    link.classList.add('text-blue-400');
+                    link.classList.remove('text-gray-400');
+                } else {
+                    link.classList.remove('text-blue-400');
+                    link.classList.add('text-gray-400');
+                }
+            });
+            
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('animate-fade-in');
+            });
+            const targetPage = document.getElementById(id);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                targetPage.classList.add('animate-fade-in');
+            }
+            history.pushState(null, '', `#${id}`);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('popstate', () => {
+                const pageId = window.location.hash.substring(1) || 'hero';
+                window.showPage(pageId);
+            });
+            
+            const initialPageId = window.location.hash.substring(1) || 'hero';
+            window.showPage(initialPageId);
+
+            if (initialAuthToken) {
+                signInWithCustomToken(auth, initialAuthToken).catch(e => {
+                    console.error("Custom token sign-in failed:", e);
+                    // Fallback to anonymous sign-in if custom token fails
+                    signInAnonymously(auth).catch(e => console.error("Anonymous sign-in failed:", e));
+                });
+            } else {
+                signInAnonymously(auth).catch(e => console.error("Anonymous sign-in failed:", e));
+            }
+
+            // AI chatbot calling backend API
+            document.getElementById('send-chat').addEventListener('click', async () => {
+                const chatInput = document.getElementById('chat-input');
+                const chatWindow = document.getElementById('chat-window');
+                const message = chatInput.value.trim();
+                
+                if (message) {
+                    const userMessage = document.createElement('div');
+                    userMessage.className = 'text-right text-gray-300';
+                    userMessage.innerHTML = `<span class="font-bold text-green-400">You:</span> ${message}`;
+                    chatWindow.appendChild(userMessage);
+
+                    chatInput.value = '';
+                    
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'text-sm text-gray-400';
+                    aiMessage.innerHTML = `<span class="font-bold text-blue-400">MentEra:</span> I'm thinking...`;
+                    chatWindow.appendChild(aiMessage);
+                    
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                    try {
+                        const response = await fetch('/api/chatbot', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ message })
+                        });
+                        const data = await response.json();
+                        aiMessage.innerHTML = `<span class="font-bold text-blue-400">MentEra:</span> ${data.response || data.message}`;
+                    } catch (error) {
+                        console.error('Chatbot error:', error);
+                        aiMessage.innerHTML = `<span class="font-bold text-red-400">MentEra:</span> Sorry, I couldn't reach the advisor backend. Please make sure the server is running.`;
+                    }
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }
+            });
+            
+            document.getElementById('chat-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('send-chat').click();
+                }
+            });
+        });
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .page-content {
+            min-height: calc(100vh - 80px); /* Adjust based on navbar height */
+            padding-top: 5rem; /* Space for fixed navbar */
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-800 shadow-lg fixed top-0 w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-blue-400">
+                    <path fill-rule="evenodd" d="M11.484 2.17a.75.75 0 0 1 1.032 0 11.251 11.251 0 0 0 7.971 3.238L18 8a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75L4.543 5.408a11.251 11.251 0 0 0 7.941-3.238ZM4.555 9.75l-.004 5.093c.095.845.313 1.666.657 2.448 1.137 2.648 4.148 4.417 7.642 4.417 3.494 0 6.505-1.769 7.642-4.417a9.231 9.231 0 0 0 .657-2.448l-.004-5.093a11.029 11.029 0 0 1-5.774 1.144c-1.399.289-2.842.433-4.296.433s-2.897-.144-4.296-.433a11.029 11.029 0 0 1-5.774-1.144Z" clip-rule="evenodd" />
+                    <path d="M12 18a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+                </svg=-=\
+                <span class="text-2xl font-extrabold text-blue-400">MentEra</span>
+            </div>
+            
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="login.html" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Dashboard</a>
+                <a href="advice.html" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Advising</a>
+                <a href="resource.html" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Resources</a>
+                <a href="Community.html" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Community</a>
+                <a href="login.html" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Login</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-400 hover:text-blue-400 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <a href="#dashboard" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Dashboard</a>
+            <a href="#advising" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Advising</a>
+            <a href="#scholarships" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Scholarships</a>
+            <a href="#resources" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Resources</a>
+            <a href="#community" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Community</a>
+            <button onclick="handleAuth()" class="block w-full text-left py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Login</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- Hero Section -->
+        <section id="hero" class="page-content bg-gradient-to-br from-gray-800 to-gray-900 flex flex-col items-center justify-center text-center p-8 md:p-16">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-blue-400 mb-4 animate-fade-in">Your Future, Mentored.</h1>
+            <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-8 animate-fade-in">
+                MentEra is your one-stop personalized career and education advisor. We guide you from high school to a successful career, empowering you with the right knowledge and resources.
+            </p>
+            <a href="journey.html" onclick="showPage('login')" class="inline-block bg-blue-600 text-white rounded-full font-bold px-8 py-4 text-lg shadow-xl hover:bg-blue-700 transition-all duration-300 transform hover:scale-105 animate-fade-in">
+                Start Your Journey
+            </a>
+        </section>
+
+        <!-- Login Section -->
+        <section id="login" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg text-center animate-fade-in max-w-lg mx-auto">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6">Login to Save Progress</h2>
+                <p class="text-gray-400 mb-6">Sign in with your Google account to get a personalized experience and save your career progress.</p>
+                <button onclick="signInWithGoogle()" class="flex items-center justify-center space-x-3 px-6 py-3 bg-gray-700 text-white rounded-full font-bold shadow-md hover:bg-gray-600 transition-colors duration-200 mx-auto">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c2.65 0 4.96-.98 6.64-2.57l-1.63-1.63c-1.13.88-2.58 1.4-4.01 1.4-3.14 0-5.74-2.56-5.74-5.71 0-3.15 2.6-5.71 5.74-5.71s5.74 2.56 5.74 5.71c0 1.2-.38 2.3-1.04 3.23l1.83 1.83C20.1 16.71 22 14.47 22 12c0-5.52-4.48-10-10-10z" fill="#4285F4"/>
+                        <path d="M11 15.71c0 .48.04.93.11 1.35l-1.87 1.87c-.8-.92-1.24-2.03-1.24-3.22 0-1.89.8-3.58 2.07-4.78l1.63 1.63C11.23 11.75 11 13.06 11 14.41z" fill="#34A853"/>
+                        <path d="M12 9.09c1.61 0 3.06.63 4.14 1.63L18.7 8.02C16.89 6.22 14.61 5 12 5c-3.52 0-6.52 1.8-8.23 4.3l1.87 1.87c1.19-1.92 3.32-3.18 5.4-3.18z" fill="#FBBC05"/>
+                        <path d="M22 12c0-2.47-1.44-4.71-3.6-5.96L16.57 7.7C17.7 8.58 18.23 9.77 18.23 11c0 1.95-.91 3.65-2.22 4.88l1.63 1.63C20.1 16.71 22 14.47 22 12z" fill="#EA4335"/>
+                    </svg>
+                    <span>Sign in with Google</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6">Welcome Back!</h2>
+                
+                <!-- Progress Bar Placeholder -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-semibold text-gray-200 mb-2">Your Profile Progress</h3>
+                    <div class="w-full bg-gray-700 rounded-full h-4">
+                        <div class="bg-green-500 h-4 rounded-full" style="width: 50%;"></div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">Complete your profile to unlock more personalized recommendations.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Quick Access Cards -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-lg font-semibold text-gray-200">Career Paths</h3>
+                        <p class="text-sm text-gray-400 mt-2">Explore careers that match your interests and skills.</p>
+                        <a href="#" onclick="showPage('advising')" class="mt-4 inline-block text-blue-400 hover:text-blue-600 font-medium">Explore Now &rarr;</a>
+                    </div>
+                    
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-lg font-semibold text-gray-200">College Directory</h3>
+                        <p class="text-sm text-gray-400 mt-2">Find the right government college and courses for you.</p>
+                        <a href="#" onclick="showPage('advising')" class="mt-4 inline-block text-blue-400 hover:text-blue-600 font-medium">View Colleges &rarr;</a>
+                    </div>
+
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-lg font-semibold text-gray-200">Study Materials</h3>
+                        <p class="text-sm text-gray-400 mt-2">Access open-source e-books and skill-building resources.</p>
+                        <a href="#" onclick="showPage('resources')" class="mt-4 inline-block text-blue-400 hover:text-blue-600 font-medium">Find Resources &rarr;</a>
+                    </div>
+
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-lg font-semibold text-gray-200">Peer Community</h3>
+                        <p class="text-sm text-gray-400 mt-2">Connect with peers and mentors in our Q&A forum.</p>
+                        <a href="#" onclick="showPage('community')" class="mt-4 inline-block text-blue-400 hover:text-blue-600 font-medium">Join Community &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Advising Section -->
+        <section id="advising" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6">Career & Course Advising</h2>
+                <div class="space-y-8">
+                    
+                    <!-- Aptitude Quiz Placeholder -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-200">Aptitude & Interest Quiz</h3>
+                        <p class="text-gray-400 mt-2">Answer a few questions to help our AI understand your profile and recommend the best career paths and courses for you.</p>
+                        <button onclick="simulateQuizLoad()" class="mt-4 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Start Quiz</button>
+                    </div>
+
+                    <!-- Career Path Mapping -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-200 mb-4">Career Path & Course Suggestions</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Example suggestions -->
+                            <div class="bg-gray-800 rounded-lg p-4 transition-transform duration-300 hover:scale-105">
+                                <h4 class="font-bold text-lg text-blue-400 mb-2">Career Path: Data Scientist</h4>
+                                <ul class="list-disc list-inside text-gray-400 text-sm space-y-1">
+                                    <li>Recommended Course: B.Tech (CS), B.Sc. (Statistics)</li>
+                                    <li>Entrance Exams: JEE Advanced, State CETs</li>
+                                    <li>Job Prospects: Machine Learning Engineer, Data Analyst</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-800 rounded-lg p-4 transition-transform duration-300 hover:scale-105">
+                                <h4 class="font-bold text-lg text-blue-400 mb-2">Career Path: Civil Engineer</h4>
+                                <ul class="list-disc list-inside text-gray-400 text-sm space-y-1">
+                                    <li>Recommended Course: B.Tech (Civil Engineering)</li>
+                                    <li>Entrance Exams: JEE Main, GATE</li>
+                                    <li>Job Prospects: Structural Engineer, Project Manager</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government College Directory -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-200">Government College Directory</h3>
+                        <p class="text-gray-400 mt-2">Explore our comprehensive directory of local government colleges, including courses, eligibility, and fee structure. You can filter by subject and location.</p>
+                        <input type="text" placeholder="Search for colleges or courses..." class="mt-4 w-full p-3 rounded-md border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button class="mt-4 px-6 py-3 bg-green-600 text-white rounded-full font-bold shadow-md hover:bg-green-700 transition-colors duration-200">View Colleges</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- AI Chatbot Section -->
+        <section id="chatbot" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">AI-Powered Guidance</h2>
+                <div class="bg-gray-700 p-6 rounded-lg shadow-md flex flex-col h-96">
+                    <div id="chat-window" class="flex-1 overflow-y-auto space-y-4 p-4 rounded-lg bg-gray-900 border border-gray-600 mb-4">
+                        <!-- Chat messages will be added here -->
+                        <div class="text-sm text-gray-400">
+                            <span class="font-bold text-blue-400">MentEra:</span> Hello! I am your personal AI advisor. How can I help you today?
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="text" id="chat-input" placeholder="Ask me about courses, careers, or exams..." class="flex-1 p-3 rounded-l-lg border-t border-b border-l border-gray-600 bg-gray-900 text-gray-200 focus:outline-none">
+                        <button id="send-chat" class="p-3 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+     <!-- Resources Section -->
+        <section id="resources" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6">Open-Source Learning Resources</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- E-books -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-xl font-semibold text-gray-200">E-books & Study Guides</h3>
+                        <p class="text-gray-400 mt-2">Access a curated list of free, open-source e-books for various subjects and entrance exams.</p>
+                        <ul class="mt-4 space-y-2 text-blue-400 font-medium">
+                            <li><a href="https://diksha.gov.in" target="_blank" class="hover:underline">DIKSHA: School Education</a></li>
+                            <li><a href="https://swayam.gov.in" target="_blank" class="hover:underline">SWAYAM: Online Courses</a></li>
+                        </ul>
+                    </div>
+                    <!-- Skill Materials -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-xl font-semibold text-gray-200">Skill Development</h3>
+                        <p class="text-gray-400 mt-2">Links to free courses and tutorials to help you develop in-demand skills.</p>
+                        <ul class="mt-4 space-y-2 text-blue-400 font-medium">
+                            <li><a href="https://nptel.ac.in" target="_blank" class="hover:underline">NPTEL: Engineering Courses</a></li>
+                            <li><a href="#" class="hover:underline">Digital Marketing Fundamentals</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Virtual Campus Tours Section -->
+        <section id="virtual-tours" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Virtual Campus Tours</h2>
+                <p class="text-gray-400 text-center max-w-2xl mx-auto mb-8">Experience local government colleges from the comfort of your home with our low-cost, 360-degree virtual tours.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md text-center transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-lg font-semibold text-gray-200 mb-2">Government College A</h3>
+                        <div class="w-full h-48 bg-gray-900 rounded-md flex items-center justify-center text-gray-500">
+                            [360-degree video placeholder]
+                        </div>
+                        <button class="mt-4 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Start Tour</button>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md text-center transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-lg font-semibold text-gray-200 mb-2">Government College B</h3>
+                        <div class="w-full h-48 bg-gray-900 rounded-md flex items-center justify-center text-gray-500">
+                            [360-degree video placeholder]
+                        </div>
+                        <button class="mt-4 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Start Tour</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section id="community" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6">Peer Mentorship & Community Forum</h2>
+                <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                    <p class="text-gray-400">Join a community of peers, verified college students, and faculty. Ask questions and get real-time answers.</p>
+                    <div class="mt-4">
+                        <textarea class="w-full h-24 p-2 rounded-md border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask a question or share your thoughts..."></textarea>
+                        <button class="mt-2 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Post to Community</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-6 mt-8">
+        <div class="container mx-auto text-center text-gray-500 text-sm">
+            <p>&copy; 2025 MentEra. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

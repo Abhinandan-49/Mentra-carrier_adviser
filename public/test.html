@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra - One-Stop Advisor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+        .page-content {
+            min-height: calc(100vh - 80px);
+            padding-top: 5rem;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-800 shadow-lg fixed top-0 w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-blue-400">
+                    <path fill-rule="evenodd" d="M11.484 2.17a.75.75 0 0 1 1.032 0 11.251 11.251 0 0 0 7.971 3.238L18 8a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75L4.543 5.408a11.251 11.251 0 0 0 7.941-3.238ZM4.555 9.75l-.004 5.093c.095.845.313 1.666.657 2.448 1.137 2.648 4.148 4.417 7.642 4.417 3.494 0 6.505-1.769 7.642-4.417a9.231 9.231 0 0 0 .657-2.448l-.004-5.093a11.029 11.029 0 0 1-5.774 1.144c-1.399.289-2.842.433-4.296.433s-2.897-.144-4.296-.433a11.029 11.029 0 0 1-5.774-1.144Z" clip-rule="evenodd" />
+                    <path d="M12 18a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+                </svg>
+                <span class="text-2xl font-extrabold text-blue-400">MentEra</span>
+            </div>
+            
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#hero" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Home</a>
+                <a href="#advising" class="text-blue-400 hover:text-blue-400 font-medium transition-colors duration-200">Advising</a>
+                <a href="#college-directory" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Colleges</a>
+                <a href="#resources" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Resources</a>
+                <a href="#community" class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Community</a>
+                <button class="bg-blue-600 text-white rounded-full px-4 py-2 text-sm font-semibold hover:bg-blue-700 transition-colors duration-200">Login</button>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-400 hover:text-blue-400 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <a href="#hero" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Home</a>
+            <a href="#advising" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Advising</a>
+            <a href="#college-directory" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Colleges</a>
+            <a href="#resources" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Resources</a>
+            <a href="#community" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Community</a>
+            <button class="block w-full text-left py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Login</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- Hero Section -->
+        <section id="hero" class="page-content bg-gradient-to-br from-gray-800 to-gray-900 flex flex-col items-center justify-center text-center p-8 md:p-16">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-blue-400 mb-4 animate-fade-in">Your Future, Mentored.</h1>
+            <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-8 animate-fade-in">
+                MentEra is your one-stop personalized career and education advisor. We guide you from high school to a successful career, empowering you with the right knowledge and resources.
+            </p>
+            <a href="#advising" class="inline-block bg-blue-600 text-white rounded-full font-bold px-8 py-4 text-lg shadow-xl hover:bg-blue-700 transition-all duration-300 transform hover:scale-105 animate-fade-in">
+                Get Started
+            </a>
+        </section>
+        
+        <!-- Advising Section -->
+        <section id="advising" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Career & Course Advising</h2>
+                <div class="space-y-8">
+                    
+                    <!-- Aptitude Quiz Placeholder -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-200">Aptitude & Interest Quiz</h3>
+                        <p class="text-gray-400 mt-2">Answer a few questions to help our AI understand your profile and recommend the best career paths and courses for you.</p>
+                        <button onclick="showMessageBox('Quiz functionality is under development. Please use the personalized advice form below.')" class="mt-4 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Start Quiz</button>
+                    </div>
+
+                    <!-- Advising Form -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-200 mb-4">Get Personalized Advice</h3>
+                        <form id="advisor-form" class="space-y-4">
+                            <div>
+                                <label for="career-interest" class="block text-sm font-medium text-gray-400">Your Career Interest:</label>
+                                <input type="text" id="career-interest" name="career-interest" required placeholder="e.g., Software Development, Data Science"
+                                    class="mt-1 block w-full rounded-md border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 bg-gray-900 text-white">
+                            </div>
+                            <div>
+                                <label for="skills" class="block text-sm font-medium text-gray-400">Skills you want to develop:</label>
+                                <input type="text" id="skills" name="skills" required placeholder="e.g., Python, Cloud Computing, Public Speaking"
+                                    class="mt-1 block w-full rounded-md border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 bg-gray-900 text-white">
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 text-white font-medium py-2 px-4 rounded-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Get My Advice
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Advice Display Section -->
+                    <div id="advice-section" class="hidden">
+                        <h2 class="text-2xl font-bold text-gray-200 mb-4">Your Personalized Advice</h2>
+                        <div id="loading-indicator" class="text-center py-8">
+                            <svg class="animate-spin h-8 w-8 text-blue-400 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <p class="mt-2 text-gray-400">Generating advice...</p>
+                        </div>
+                        <div id="advice-content" class="bg-gray-700 p-6 rounded-lg shadow-md mt-4 hidden">
+                            <!-- Advice will be injected here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- College Directory Section -->
+        <section id="college-directory" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Government College Directory</h2>
+                <p class="text-gray-400 text-center max-w-2xl mx-auto mb-8">Explore our comprehensive directory of government colleges, including courses, eligibility, and fee structure. You can filter by subject and location.</p>
+                
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 mb-8">
+                    <input type="text" id="college-search" placeholder="Search for colleges or courses..." class="flex-1 p-3 rounded-md border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button onclick="showMessageBox('College search functionality is not yet implemented.')" class="px-6 py-3 bg-green-600 text-white rounded-full font-bold shadow-md hover:bg-green-700 transition-colors duration-200">Search</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Placeholder College Cards -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/300x200/2d3748/e2e8f0?text=University+of+Excellence" alt="University of Excellence" class="w-full h-auto mb-4 rounded-lg">
+                        <h3 class="text-xl font-semibold text-gray-200">University of Excellence</h3>
+                        <p class="text-gray-400 mt-2 text-sm">A leading government university in the capital, offering a wide range of courses.</p>
+                        <a href="#" class="mt-4 inline-block text-blue-400 font-medium hover:underline">View Details &rarr;</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/300x200/2d3748/e2e8f0?text=Technical+College+A" alt="Technical College A" class="w-full h-auto mb-4 rounded-lg">
+                        <h3 class="text-xl font-semibold text-gray-200">Technical College A</h3>
+                        <p class="text-gray-400 mt-2 text-sm">Specializing in engineering and technology programs in Tier-2 city.</p>
+                        <a href="#" class="mt-4 inline-block text-blue-400 font-medium hover:underline">View Details &rarr;</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/300x200/2d3748/e2e8f0?text=Rural+College+of+Arts" alt="Rural College of Arts" class="w-full h-auto mb-4 rounded-lg">
+                        <h3 class="text-xl font-semibold text-gray-200">Rural College of Arts</h3>
+                        <p class="text-gray-400 mt-2 text-sm">Focusing on arts, humanities, and social sciences in a rural area.</p>
+                        <a href="#" class="mt-4 inline-block text-blue-400 font-medium hover:underline">View Details &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resources Section -->
+        <section id="resources" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Open-Source Learning Resources</h2>
+                <p class="text-gray-400 text-center max-w-2xl mx-auto mb-8">Access free, high-quality learning materials and skill-building courses to boost your career prospects.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md text-center transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/150x150/2d3748/e2e8f0?text=DIKSHA" alt="DIKSHA" class="mx-auto mb-4 rounded-full">
+                        <h3 class="text-xl font-semibold text-gray-200">DIKSHA</h3>
+                        <p class="text-gray-400 mt-2 text-sm">National platform for school education.</p>
+                        <a href="https://diksha.gov.in" target="_blank" class="mt-4 inline-block text-blue-400 font-medium hover:underline">Explore &rarr;</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md text-center transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/150x150/2d3748/e2e8f0?text=SWAYAM" alt="SWAYAM" class="mx-auto mb-4 rounded-full">
+                        <h3 class="text-xl font-semibold text-gray-200">SWAYAM</h3>
+                        <p class="text-gray-400 mt-2 text-sm">Free online courses from top universities.</p>
+                        <a href="https://swayam.gov.in" target="_blank" class="mt-4 inline-block text-blue-400 font-medium hover:underline">Explore &rarr;</a>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md text-center transition-transform duration-300 hover:scale-105">
+                        <img src="https://placehold.co/150x150/2d3748/e2e8f0?text=NPTEL" alt="NPTEL" class="mx-auto mb-4 rounded-full">
+                        <h3 class="text-xl font-semibold text-gray-200">NPTEL</h3>
+                        <p class="text-gray-400 mt-2 text-sm">Engineering and science video lectures.</p>
+                        <a href="https://nptel.ac.in" target="_blank" class="mt-4 inline-block text-blue-400 font-medium hover:underline">Explore &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section id="community" class="page-content container mx-auto px-4 py-12 hidden">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Peer Mentorship & Community Forum</h2>
+                <p class="text-gray-400 text-center max-w-2xl mx-auto mb-8">Connect with peers, mentors, and faculty to get your questions answered and share your journey.</p>
+                <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                    <div class="flex flex-col items-center">
+                        <img src="https://placehold.co/150x150/2d3748/e2e8f0?text=Community" alt="Community Forum" class="mb-4 rounded-full">
+                        <h3 class="text-xl font-semibold text-gray-200">Join the Conversation</h3>
+                        <p class="text-gray-400 text-sm mt-2">Ask a question or share your thoughts with the MentEra community.</p>
+                    </div>
+                    <div class="mt-4">
+                        <textarea class="w-full h-24 p-2 rounded-md border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask a question or share your thoughts..."></textarea>
+                        <button class="mt-2 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Post to Community</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-6 mt-8">
+        <div class="container mx-auto text-center text-gray-500 text-sm">
+            <p>&copy; 2025 MentEra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom message box function instead of alert()
+        window.showMessageBox = (message) => {
+            const messageBox = document.createElement('div');
+            messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[1000] border border-gray-600";
+            messageBox.innerHTML = `
+                <p class="mb-4">${message}</p>
+                <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>
+            `;
+            document.body.appendChild(messageBox);
+        };
+
+        // Single-page navigation logic
+        window.showSection = (id) => {
+            const sections = document.querySelectorAll('.page-content');
+            sections.forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('animate-fade-in');
+            });
+            const targetSection = document.getElementById(id);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('animate-fade-in');
+            }
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                const linkHref = link.getAttribute('href');
+                if (linkHref && linkHref.substring(1) === id) {
+                    link.classList.add('text-blue-400');
+                    link.classList.remove('text-gray-400');
+                } else {
+                    link.classList.remove('text-blue-400');
+                    link.classList.add('text-gray-400');
+                }
+            });
+        };
+
+        // Advising form logic
+        document.getElementById('advisor-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const careerInterest = document.getElementById('career-interest').value;
+            const skills = document.getElementById('skills').value;
+            const adviceSection = document.getElementById('advice-section');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const adviceContent = document.getElementById('advice-content');
+
+            adviceSection.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+            adviceContent.classList.add('hidden');
+
+            const prompt = `Act as a career advisor. Provide specific, actionable advice for a student interested in a career in ${careerInterest} and wants to develop skills in ${skills}.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: "You are a friendly and knowledgeable career advisor. Your advice should be practical, encouraging, and provide clear next steps. The response should be formatted as markdown." }]
+                }
+            };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API call failed with status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                let text = "Could not retrieve advice. Please try again.";
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    text = candidate.content.parts[0].text;
+                }
+
+                adviceContent.innerHTML = `<div class="prose max-w-none">${text}</div>`;
+
+            } catch (error) {
+                console.error('Error fetching advice:', error);
+                adviceContent.innerHTML = `<p class="text-red-500">Failed to get advice. Please check your network connection and try again.</p>`;
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                adviceContent.classList.remove('hidden');
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Set up event listeners for navigation
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    showSection(targetId);
+                });
+            });
+
+            // Show initial section based on URL hash or default to 'hero'
+            const initialSectionId = window.location.hash.substring(1) || 'hero';
+            showSection(initialSectionId);
+        });
+    </script>
+
+</body>
+</html>

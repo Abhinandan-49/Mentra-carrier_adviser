@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra - One-Stop Advisor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+
+        .page-content {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 5rem;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom styles for hover effects and general polish */
+        .card-hover-effect {
+            transition-property: transform, box-shadow;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover-effect:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .link-hover-effect {
+            transition-property: all;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .link-hover-effect:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-800 shadow-lg fixed top-0 w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                    class="w-8 h-8 text-blue-400">
+                    <path fill-rule="evenodd"
+                        d="M11.484 2.17a.75.75 0 0 1 1.032 0 11.251 11.251 0 0 0 7.971 3.238L18 8a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75L4.543 5.408a11.251 11.251 0 0 0 7.941-3.238ZM4.555 9.75l-.004 5.093c.095.845.313 1.666.657 2.448 1.137 2.648 4.148 4.417 7.642 4.417 3.494 0 6.505-1.769 7.642-4.417a9.231 9.231 0 0 0 .657-2.448l-.004-5.093a11.029 11.029 0 0 1-5.774 1.144c-1.399.289-2.842.433-4.296.433s-2.897-.144-4.296-.433a11.029 11.029 0 0 1-5.774-1.144Z"
+                        clip-rule="evenodd" />
+                    <path d="M12 18a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+                </svg>
+                <span class="text-2xl font-extrabold text-blue-400">MentEra</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-blue-400 font-medium transition-colors duration-200">Advising</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-400 hover:text-blue-400 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <a href="#" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Advising</a>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- Advising Section -->
+        <section id="advising" class="page-content container mx-auto px-4 py-12">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in w-full max-w-4xl">
+                <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Career & Course Advising</h2>
+                <div class="space-y-8">
+
+                    <!-- Aptitude Quiz Section -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md card-hover-effect">
+                        <h3 class="text-xl font-semibold text-gray-200">Aptitude & Interest Quiz</h3>
+                        <p class="text-gray-400 mt-2">Answer a few questions to help our AI understand your profile and
+                            recommend the best career paths and courses for you.</p>
+                        <a href="quiz.html"
+                            class="mt-4 inline-block px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md link-hover-effect hover:bg-blue-700">Start
+                            Quiz</a>
+                    </div>
+
+                    <!-- Advising Form -->
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-md card-hover-effect">
+                        <h3 class="text-xl font-semibold text-gray-200 mb-4">Get Personalized Advice</h3>
+                        <form id="advisor-form" class="space-y-4">
+                            <div>
+                                <label for="career-interest" class="block text-sm font-medium text-gray-400">Your Career
+                                    Interest:</label>
+                                <input type="text" id="career-interest" name="career-interest" required
+                                    placeholder="e.g., Software Development, Data Science"
+                                    class="mt-1 block w-full rounded-md border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 bg-gray-900 text-white transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="skills" class="block text-sm font-medium text-gray-400">Skills you want to
+                                    develop:</label>
+                                <input type="text" id="skills" name="skills" required
+                                    placeholder="e.g., Python, Cloud Computing, Public Speaking"
+                                    class="mt-1 block w-full rounded-md border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 bg-gray-900 text-white transition-colors duration-200">
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-md shadow-md transition-all duration-300 hover:bg-blue-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900">
+                                Get My Advice
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Advice Display Section -->
+                    <div id="advice-section" class="hidden">
+                        <h2 class="text-2xl font-bold text-gray-200 mb-4">Your Personalized Advice</h2>
+                        <div id="loading-indicator" class="text-center py-8">
+                            <svg class="animate-spin h-8 w-8 text-blue-400 mx-auto" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+                            <p class="mt-2 text-gray-400">Generating advice...</p>
+                        </div>
+                        <div id="advice-content" class="bg-gray-700 p-6 rounded-lg shadow-md mt-4 hidden">
+                            <!-- Advice will be injected here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-6 mt-8">
+        <div class="container mx-auto text-center text-gray-500 text-sm">
+            <p>&copy; 2025 MentEra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom message box function instead of alert()
+        window.showMessageBox = (message) => {
+            const messageBox = document.createElement('div');
+            messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[1000] border border-gray-600";
+            messageBox.innerHTML = `
+                <p class="mb-4">${message}</p>
+                <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>
+            `;
+            document.body.appendChild(messageBox);
+        };
+
+        // Advising form logic
+        document.getElementById('advisor-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const careerInterest = document.getElementById('career-interest').value;
+            const skills = document.getElementById('skills').value;
+            const adviceSection = document.getElementById('advice-section');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const adviceContent = document.getElementById('advice-content');
+
+            adviceSection.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+            adviceContent.classList.add('hidden');
+
+            const prompt = `Act as a career advisor. Provide specific, actionable advice for a student interested in a career in ${careerInterest} and wants to develop skills in ${skills}.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: "You are a friendly and knowledgeable career advisor. Your advice should be practical, encouraging, and provide clear next steps. The response should be formatted as markdown." }]
+                }
+            };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API call failed with status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                let text = "Could not retrieve advice. Please try again.";
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    text = candidate.content.parts[0].text;
+                }
+
+                adviceContent.innerHTML = `<div class="prose max-w-none">${text}</div>`;
+
+            } catch (error) {
+                console.error('Error fetching advice:', error);
+                adviceContent.innerHTML = `<p class="text-red-500">Failed to get advice. Please check your network connection and try again.</p>`;
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                adviceContent.classList.remove('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+
+</body>
+
+</html>

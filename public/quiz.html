@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentEra - Aptitude Quiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+
+        .page-content {
+            min-height: calc(100vh - 80px);
+            padding-top: 5rem;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quiz-question {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-800 shadow-lg fixed top-0 w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                    class="w-8 h-8 text-blue-400">
+                    <path fill-rule="evenodd"
+                        d="M11.484 2.17a.75.75 0 0 1 1.032 0 11.251 11.251 0 0 0 7.971 3.238L18 8a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75L4.543 5.408a11.251 11.251 0 0 0 7.941-3.238ZM4.555 9.75l-.004 5.093c.095.845.313 1.666.657 2.448 1.137 2.648 4.148 4.417 7.642 4.417 3.494 0 6.505-1.769 7.642-4.417a9.231 9.231 0 0 0 .657-2.448l-.004-5.093a11.029 11.029 0 0 1-5.774 1.144c-1.399.289-2.842.433-4.296.433s-2.897-.144-4.296-.433a11.029 11.029 0 0 1-5.774-1.144Z"
+                        clip-rule="evenodd" />
+                    <path d="M12 18a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+                </svg>
+                <span class="text-2xl font-extrabold text-blue-400">MentEra</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="dashboard.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Home</a>
+                <a href="advice.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Advising</a>
+                <a href="college.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Colleges</a>
+                <a href="advice.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Resources</a>
+                <a href="Community.html"
+                    class="text-gray-400 hover:text-blue-400 font-medium transition-colors duration-200">Community</a>
+
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-400 hover:text-blue-400 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <a href="dashboard.html#hero" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Home</a>
+            <a href="advice.html#advising" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Advising</a>
+            <a href="college.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Colleges</a>
+            <a href="resource.html" class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Resources</a>
+            <a href="advice.html#community"
+                class="block py-2 px-4 text-sm text-gray-200 hover:bg-gray-700">Community</a>
+
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="page-content container mx-auto px-4 py-12">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in">
+            <h2 class="text-3xl font-bold text-blue-400 mb-6 text-center">Aptitude & Interest Quiz</h2>
+            <div id="quiz-container">
+
+                <!-- Question 1 -->
+                <div id="q1" class="quiz-question">
+                    <h3 class="text-xl font-semibold mb-4">Question 1: Which of these subjects do you enjoy the most?
+                    </h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q1" value="science" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Science & Mathematics</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q1" value="arts" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Arts & Humanities</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q1" value="commerce" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Commerce & Finance</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div id="q2" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 2: What type of problems do you like to solve?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q2" value="logical" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Logical and Analytical puzzles</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q2" value="creative" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Creative and open-ended challenges</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q2" value="social" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Problems that involve people and communication</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div id="q3" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 3: How do you prefer to spend your free time?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q3" value="technical" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Reading about new technologies or programming</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q3" value="design" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Drawing, painting, or designing</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q3" value="business" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Planning or organizing activities and events</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div id="q4" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 4: What kind of work environment do you prefer?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q4" value="team-oriented"
+                                class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Collaborating in a team</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q4" value="independent" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Working independently on tasks</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div id="q5" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 5: How do you handle a new and complex topic?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q5" value="read" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Read about it in detail first</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q5" value="hands-on" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Start with a hands-on project</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div id="q6" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 6: What motivates you the most?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q6" value="creativity" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">The ability to be creative</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q6" value="helping" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Making a positive impact on society</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q6" value="achievements" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Achieving measurable results</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div id="q7" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 7: How do you feel about public speaking?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q7" value="confident" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">I am confident and enjoy it</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q7" value="neutral" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">I am neutral about it, but can do it if needed</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q7" value="anxious" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">I feel anxious and prefer to avoid it</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div id="q8" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 8: Do you prefer working with data or people?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q8" value="data" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Data and numbers</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q8" value="people" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">People and social interaction</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 9 -->
+                <div id="q9" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 9: Do you enjoy following a set process or do you
+                        prefer to find your own way?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q9" value="process" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Following a clear set of instructions</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q9" value="innovation" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Innovating and finding new methods</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 10 -->
+                <div id="q10" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 10: How do you approach a new project?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q10" value="planning" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Start with detailed planning and research</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q10" value="action" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Dive in and learn as I go</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 11 -->
+                <div id="q11" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 11: Do you prefer working with your hands or with
+                        your mind?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q11" value="hands" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Physical tasks and building things</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q11" value="mind" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Intellectual and analytical tasks</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 12 -->
+                <div id="q12" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 12: How important is a stable, predictable career to
+                        you?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q12" value="important" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Very important, I need stability</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q12" value="less-important"
+                                class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Less important, I am open to change and risk</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 13 -->
+                <div id="q13" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 13: When faced with a deadline, how do you work
+                        best?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q13" value="structured" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">By creating a detailed schedule</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q13" value="flexible" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Working at a more flexible pace</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 14 -->
+                <div id="q14" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 14: What is your primary interest when reading a
+                        newspaper?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q14" value="finance" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Business and finance news</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q14" value="science" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Science and technology updates</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q14" value="social" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Social and political issues</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 15 -->
+                <div id="q15" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 15: What kind of projects excite you the most?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q15" value="building" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Building or fixing physical objects</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q15" value="digital" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Creating software or digital content</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 16 -->
+                <div id="q16" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 16: What role do you naturally take in a group
+                        setting?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q16" value="leader" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">The leader, organizing tasks</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q16" value="supporter" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">The supporter, providing assistance</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 17 -->
+                <div id="q17" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 17: Which best describes your communication style?
+                    </h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q17" value="direct" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Direct and to the point</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q17" value="empathetic" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Empathetic and understanding</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 18 -->
+                <div id="q18" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 18: Do you prefer to work with theoretical concepts
+                        or practical applications?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q18" value="theory" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Theoretical concepts and research</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q18" value="application" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Practical, hands-on application</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 19 -->
+                <div id="q19" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 19: Are you more interested in the 'why' or the
+                        'how'?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q19" value="why" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Understanding the fundamental reasons (the 'why')</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q19" value="how" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Learning the specific methods and processes (the 'how')</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 20 -->
+                <div id="q20" class="quiz-question hidden">
+                    <h3 class="text-xl font-semibold mb-4">Question 20: What do you hope to achieve in your career?</h3>
+                    <div class="space-y-3">
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q20" value="influence" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Influence and leadership</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q20" value="mastery" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Mastery of a specialized skill</span>
+                        </label>
+                        <label
+                            class="flex items-center bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors">
+                            <input type="radio" name="q20" value="service" class="form-radio text-blue-500 w-5 h-5">
+                            <span class="ml-3 text-lg">Serving and helping others</span>
+                        </label>
+                    </div>
+                </div>
+
+
+                <!-- Results Section -->
+                <div id="quiz-results" class="hidden text-center">
+                    <h3 class="text-2xl font-bold mb-4 text-green-400">Quiz Complete!</h3>
+                    <p class="text-xl">Based on your answers, here is your personalized advice:</p>
+                    <div id="advice-content" class="bg-gray-700 p-6 rounded-lg shadow-md mt-6">
+                        <!-- Personalized advice will be injected here -->
+                    </div>
+                    <button onclick="window.location.reload()"
+                        class="mt-6 px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Take
+                        Quiz Again</button>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div id="quiz-nav" class="flex justify-between mt-8">
+                    <button id="prev-btn"
+                        class="px-6 py-3 bg-gray-700 text-white rounded-full font-bold shadow-md hover:bg-gray-600 transition-colors duration-200 hidden">Previous</button>
+                    <button id="next-btn"
+                        class="px-6 py-3 bg-blue-600 text-white rounded-full font-bold shadow-md hover:bg-blue-700 transition-colors duration-200">Next</button>
+                    <button id="submit-btn"
+                        class="px-6 py-3 bg-green-600 text-white rounded-full font-bold shadow-md hover:bg-green-700 transition-colors duration-200 hidden">Submit</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-6 mt-8">
+        <div class="container mx-auto text-center text-gray-500 text-sm">
+            <p>&copy; 2025 MentEra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom message box function instead of alert()
+        window.showMessageBox = (message) => {
+            const messageBox = document.createElement('div');
+            messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[1000] border border-gray-600";
+            messageBox.innerHTML = `
+                <p class="mb-4">${message}</p>
+                <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>
+            `;
+            document.body.appendChild(messageBox);
+        };
+
+        const questions = [
+            document.getElementById('q1'),
+            document.getElementById('q2'),
+            document.getElementById('q3'),
+            document.getElementById('q4'),
+            document.getElementById('q5'),
+            document.getElementById('q6'),
+            document.getElementById('q7'),
+            document.getElementById('q8'),
+            document.getElementById('q9'),
+            document.getElementById('q10'),
+            document.getElementById('q11'),
+            document.getElementById('q12'),
+            document.getElementById('q13'),
+            document.getElementById('q14'),
+            document.getElementById('q15'),
+            document.getElementById('q16'),
+            document.getElementById('q17'),
+            document.getElementById('q18'),
+            document.getElementById('q19'),
+            document.getElementById('q20')
+        ];
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const quizResults = document.getElementById('quiz-results');
+        const adviceContent = document.getElementById('advice-content');
+
+        let currentQuestion = 0;
+        const quizAnswers = {};
+
+        function showQuestion(index) {
+            questions.forEach((q, i) => {
+                q.classList.add('hidden');
+                q.classList.remove('animate-fade-in');
+            });
+            questions[index].classList.remove('hidden');
+            questions[index].classList.add('animate-fade-in');
+
+            // Update button visibility
+            prevBtn.classList.toggle('hidden', index === 0);
+            nextBtn.classList.toggle('hidden', index === questions.length - 1);
+            submitBtn.classList.toggle('hidden', index !== questions.length - 1);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            const selected = document.querySelector(`input[name="q${currentQuestion + 1}"]:checked`);
+            if (selected) {
+                quizAnswers[`q${currentQuestion + 1}`] = selected.value;
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                showMessageBox("Please select an option to continue.");
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentQuestion--;
+            showQuestion(currentQuestion);
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const selected = document.querySelector(`input[name="q${currentQuestion + 1}"]:checked`);
+            if (selected) {
+                quizAnswers[`q${currentQuestion + 1}`] = selected.value;
+                calculateResults();
+            } else {
+                showMessageBox("Please select an option to submit.");
+            }
+        });
+
+        async function calculateResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            quizResults.classList.remove('hidden');
+
+            const interests = Object.values(quizAnswers);
+            const interestSummary = interests.join(', ');
+
+            const prompt = `Based on the user's interests in ${interestSummary}, provide a personalized career path recommendation. Offer advice on a suitable academic stream (Science, Commerce, Arts) and a couple of potential career options. The tone should be encouraging and informative.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: "You are a friendly and knowledgeable career advisor. Your advice should be practical, encouraging, and provide clear next steps. The response should be formatted as markdown." }]
+                }
+            };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            adviceContent.innerHTML = `<div class="text-center py-8">
+                <svg class="animate-spin h-8 w-8 text-blue-400 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="mt-2 text-gray-400">Generating personalized advice...</p>
+            </div>`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API call failed with status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                let text = "Could not retrieve advice. Please try again.";
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    text = candidate.content.parts[0].text;
+                }
+
+                adviceContent.innerHTML = `<div class="prose max-w-none text-left">${text}</div>`;
+
+            } catch (error) {
+                console.error('Error fetching advice:', error);
+                adviceContent.innerHTML = `<p class="text-red-500">Failed to get advice. Please check your network connection and try again.</p>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            showQuestion(0);
+        });
+    </script>
+
+</body>
+
+</html>
