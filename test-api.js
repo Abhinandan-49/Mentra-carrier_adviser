@@ -91,6 +91,37 @@ const runTests = async () => {
       throw new Error(`Chatbot API failed: Code ${resChat.statusCode}`);
     }
 
+    // 5. Verify Auth Check-Email & OTP flow
+    console.log('Testing GET /api/auth/check-email and OTP verification...');
+    const checkMailRes = await post('/api/auth/check-email', { email: 'abhinandan@gmail.com' });
+    if (checkMailRes.statusCode !== 200 || !checkMailRes.body.success) {
+      throw new Error(`Check email failed: Code ${checkMailRes.statusCode}`);
+    }
+    console.log('✅ Check email verified successfully!');
+
+    // Request OTP
+    const sendOtpRes = await post('/api/auth/send-otp', { email: 'abhinandan@gmail.com' });
+    if (sendOtpRes.statusCode !== 200 || !sendOtpRes.body.success) {
+      throw new Error(`Send OTP failed: Code ${sendOtpRes.statusCode}`);
+    }
+    const receivedOtp = sendOtpRes.body.devOtp;
+    if (!receivedOtp) {
+      throw new Error('Send OTP did not return devOtp for testing.');
+    }
+    console.log(`✅ Send OTP API succeeded. Received Dev OTP: ${receivedOtp}`);
+
+    // Verify OTP
+    const verifyOtpRes = await post('/api/auth/verify-otp', {
+      email: 'abhinandan@gmail.com',
+      otp: receivedOtp,
+      isSignup: false
+    });
+    if (verifyOtpRes.statusCode === 200 && verifyOtpRes.body.success && verifyOtpRes.body.token) {
+      console.log('✅ OTP Verification & Login API succeeded!');
+    } else {
+      throw new Error(`OTP Verification failed: Code ${verifyOtpRes.statusCode}`);
+    }
+
     console.log('🎉 All backend API tests completed successfully!');
     process.exit(0);
   } catch (error) {

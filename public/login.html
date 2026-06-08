@@ -127,40 +127,270 @@
 
 <canvas id="particle-canvas"></canvas>
 
-<div class="login-container">
+<div class="login-container" id="main-login-box">
     <div class="team-name mb-4 text-3xl font-extrabold text-blue-400">Welcome to MentEra</div>
     
     <img src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" class="w-10 h-10 mb-4" alt="Gmail Logo">
-    <div class="subtitle">Use your Google Account</div>
-    <form id="gmail-form">
-        <input type="email" id="email-input" placeholder="Email or phone" required>
-        <a href="javascript:void(0);" onclick="validateAndRedirect()" class="next-button">Next</a>
-    </form>
-    <div class="create-account">
-        Not your computer? Use a Guest mode to sign in privately.<br><br>
-        <a href="#">Create account</a>
+    
+    <!-- Email Form Step -->
+    <div id="email-step-box" class="w-full flex flex-col items-center">
+        <div class="subtitle">Use your Google Account</div>
+        <form id="gmail-form" onsubmit="event.preventDefault(); validateAndRedirect();">
+            <input type="email" id="email-input" placeholder="Email (Gmail address)" required>
+            <button type="submit" class="next-button w-full">Next</button>
+        </form>
+        <div class="create-account">
+            Not your computer? Use a Guest mode to sign in privately.<br><br>
+            <a href="javascript:void(0);" onclick="showRegisterModal()">Create account</a>
+        </div>
+    </div>
+
+    <!-- OTP Form Step (Initially Hidden) -->
+    <div id="otp-step-box" class="w-full flex flex-col items-center hidden animate-fade-in">
+        <div class="subtitle mb-2">Verify Your Identity</div>
+        <p class="text-sm text-gray-300 text-center mb-4">
+            We've sent a 6-digit OTP code to <br>
+            <span id="sent-email-display" class="font-semibold text-blue-400"></span>
+        </p>
+        <form id="otp-form" onsubmit="event.preventDefault(); verifyOtpLogin();" class="w-full flex flex-col gap-3">
+            <input type="text" id="otp-input" placeholder="6-digit OTP" maxLength="6" required 
+                   class="p-3 w-full border border-gray-600 rounded-lg bg-gray-900 text-gray-200 text-center tracking-widest text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" class="next-button w-full">Verify & Log In</button>
+        </form>
+        <button onclick="backToEmailStep()" class="text-xs text-gray-400 hover:text-gray-200 mt-4 text-center">
+            Back to email entry
+        </button>
     </div>
 </div>
 
 <script>
-    function validateAndRedirect() {
+    let currentLoginEmail = '';
+
+    async function validateAndRedirect() {
         const emailInput = document.getElementById('email-input');
-        const email = emailInput.value;
+        const email = emailInput.value.trim();
         const emailRegex = /^[^\s@]+@gmail\.com$/;
 
-        if (emailRegex.test(email)) {
-            showMessageBox(`Thanks for providing your email: ${email}. You can now proceed to the next step of login.`);
-            setTimeout(() => {
-                window.location.href = 'dashboard.html';
-            }, 1000); // Redirect after 1 second
-        } else {
-            showMessageBox("Please enter a valid Gmail address.");
+        if (!emailRegex.test(email)) {
+            showMessageBox("Please enter a valid Gmail address (@gmail.com).");
+            return;
+        }
+
+        try {
+            // 1. Verify if the email is registered
+            const checkResponse = await fetch('/api/auth/check-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const checkData = await checkResponse.json();
+
+            if (!checkResponse.ok || !checkData.success) {
+                showMessageBox(checkData.message || "This email is not registered. Please Create an account.");
+                return;
+            }
+
+            // 2. Request OTP code
+            const otpResponse = await fetch('/api/auth/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const otpData = await otpResponse.json();
+
+            if (otpResponse.ok) {
+                currentLoginEmail = email;
+                document.getElementById('sent-email-display').innerText = email;
+                document.getElementById('email-step-box').classList.add('hidden');
+                document.getElementById('otp-step-box').classList.remove('hidden');
+
+                if (otpData.devOtp) {
+                    showMessageBox(`[Developer Mode] Code sent to Gmail console. OTP is: ${otpData.devOtp}`);
+                } else {
+                    showMessageBox("OTP verification code sent to your Gmail. Please enter it to sign in.");
+                }
+            } else {
+                showMessageBox(otpData.message || "Failed to send OTP code. Please try again.");
+            }
+        } catch (error) {
+            console.error('Login validation error:', error);
+            showMessageBox("Connection error checking registration with the backend. Please try again.");
         }
     }
 
+    async function verifyOtpLogin() {
+        const otpInput = document.getElementById('otp-input');
+        const otp = otpInput.value.trim();
+
+        if (otp.length !== 6) {
+            showMessageBox("Please enter a valid 6-digit OTP.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/verify-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: currentLoginEmail,
+                    otp: otp,
+                    isSignup: false
+                })
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // Save user details to localStorage
+                localStorage.setItem('userId', data.user.id || data.user._id);
+                localStorage.setItem('userName', data.user.name);
+                localStorage.setItem('userEmail', data.user.email);
+
+                showMessageBox(`Welcome back, ${data.user.name}! Logging you in...`);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                showMessageBox(data.message || "Incorrect OTP code. Please check your Gmail or console.");
+            }
+        } catch (error) {
+            console.error('Verify OTP error:', error);
+            showMessageBox("Network error verifying OTP. Please try again.");
+        }
+    }
+
+    function backToEmailStep() {
+        document.getElementById('otp-step-box').classList.add('hidden');
+        document.getElementById('email-step-box').classList.remove('hidden');
+        document.getElementById('otp-input').value = '';
+    }
+
+    function showRegisterModal() {
+        const modal = document.createElement('div');
+        modal.id = 'register-modal';
+        modal.className = "fixed top-0 left-0 w-full h-full bg-black/75 backdrop-blur-md flex items-center justify-center z-[2000]";
+        modal.innerHTML = `
+            <div id="register-modal-content" class="bg-gray-800 p-8 rounded-xl border border-gray-700 w-full max-w-md shadow-2xl relative animate-fade-in mx-4">
+                <button onclick="document.getElementById('register-modal').remove()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <h3 class="text-2xl font-bold text-blue-400 mb-6 text-center">Create MentEra Account</h3>
+                <form id="register-form" onsubmit="event.preventDefault(); submitRegister();">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Full Name</label>
+                            <input type="text" id="reg-name" required class="w-full p-3 rounded-lg border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Gmail Address</label>
+                            <input type="email" id="reg-email" required class="w-full p-3 rounded-lg border border-gray-600 bg-gray-900 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-lg">Sign Up</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    async function submitRegister() {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+
+        if (!name || !email) return;
+        const emailRegex = /^[^\s@]+@gmail\.com$/;
+        if (!emailRegex.test(email)) {
+            alert("Please use a valid Gmail address (@gmail.com).");
+            return;
+        }
+
+        try {
+            // Request OTP code for registration
+            const response = await fetch('/api/auth/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                // Transition register modal to OTP input
+                const modalContent = document.getElementById('register-modal-content');
+                modalContent.innerHTML = `
+                    <button onclick="document.getElementById('register-modal').remove()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                    <h3 class="text-2xl font-bold text-blue-400 mb-4 text-center">Verify Registration</h3>
+                    <p class="text-sm text-gray-300 text-center mb-6">
+                        We've sent a 6-digit OTP code to <br>
+                        <span class="font-semibold text-blue-400">${email}</span>
+                    </p>
+                    <form id="verify-register-form" onsubmit="event.preventDefault(); verifyRegisterOtp('${name}', '${email}');" class="space-y-4">
+                        <input type="text" id="reg-otp-input" placeholder="6-digit OTP" maxLength="6" required 
+                               class="p-3 w-full border border-gray-600 rounded-lg bg-gray-900 text-gray-200 text-center tracking-widest text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-lg">Verify & Create Account</button>
+                    </form>
+                `;
+                
+                if (data.devOtp) {
+                    showMessageBox(`[Developer Mode] Code sent to Gmail console. OTP is: ${data.devOtp}`);
+                } else {
+                    showMessageBox("OTP verification code sent to your Gmail. Please check and enter it to verify registration.");
+                }
+            } else {
+                alert(data.message || 'Registration failed to send OTP');
+            }
+        } catch (error) {
+            console.error('Registration OTP request error:', error);
+            alert('Network error sending verification OTP');
+        }
+   }
+
+   async function verifyRegisterOtp(name, email) {
+        const otpInput = document.getElementById('reg-otp-input');
+        const otp = otpInput.value.trim();
+
+        if (otp.length !== 6) {
+            alert("Please enter a valid 6-digit OTP.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/verify-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    otp,
+                    isSignup: true
+                })
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                document.getElementById('register-modal').remove();
+                
+                // Save user details to localStorage
+                localStorage.setItem('userId', data.user.id || data.user._id);
+                localStorage.setItem('userName', data.user.name);
+                localStorage.setItem('userEmail', data.user.email);
+
+                showMessageBox(`Registration successful! Welcome, ${name}. Logging you in...`);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                alert(data.message || 'Verification failed. Please check the code.');
+            }
+        } catch (error) {
+            console.error('Registration verification error:', error);
+            alert('Network error verifying code');
+        }
+   }
+
     function showMessageBox(message) {
         const messageBox = document.createElement('div');
-        messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[1000] border border-gray-600";
+        messageBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-700 text-white p-6 rounded-lg shadow-xl text-center z-[3000] border border-gray-600 w-11/12 max-w-sm";
         messageBox.innerHTML = `
             <p class="mb-4">${message}</p>
             <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>

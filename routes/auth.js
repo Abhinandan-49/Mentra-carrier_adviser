@@ -18,6 +18,26 @@ router.post('/login', authController.login);
 // @access  Public
 router.post('/firebase-sync', authController.firebaseSync);
 
+// @route   POST api/auth/check-email
+// @desc    Verify if email exists in database
+// @access  Public
+router.post('/check-email', authController.checkEmail);
+
+// @route   POST api/auth/register-passwordless
+// @desc    Register user name & email passwordless
+// @access  Public
+router.post('/register-passwordless', authController.registerPasswordless);
+
+// @route   POST api/auth/send-otp
+// @desc    Send OTP code to email
+// @access  Public
+router.post('/send-otp', authController.sendOtp);
+
+// @route   POST api/auth/verify-otp
+// @desc    Verify OTP and log in / register
+// @access  Public
+router.post('/verify-otp', authController.verifyOtp);
+
 // @route   GET api/auth/profile
 // @desc    Get current user profile
 // @access  Private
